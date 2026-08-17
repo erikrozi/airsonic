@@ -1,0 +1,43 @@
+# Airsonic configuration template for Azure Database for MySQL (Flexible Server).
+# Copy this file to <AIRSONIC_HOME>/airsonic.properties (default: /var/airsonic)
+# and fill in the placeholders below.
+#
+# FRESH DATABASES ONLY: DatabaseMysqlMaxlength below differs from the
+# historical default (512). The value is substituted into Liquibase
+# changesets and affects their checksums, so do not apply this template to
+# an existing MySQL/MariaDB database that was created with a different
+# value - startup would abort with a checksum validation error.
+
+DatabaseConfigType=embed
+DatabaseConfigEmbedDriver=com.mysql.cj.jdbc.Driver
+
+# Notes on the JDBC URL:
+#   sslMode=REQUIRED
+#       Azure Database for MySQL enforces TLS by default (require_secure_transport=ON).
+#   sessionVariables=sql_generate_invisible_primary_key=OFF
+#       Azure enables Generated Invisible Primary Keys (GIPK) by default, which
+#       silently adds an invisible primary key to tables created without one.
+#       Airsonic's Liquibase changelog creates some tables first and adds the
+#       primary key afterwards; with GIPK enabled that second step fails with
+#       "Multiple primary key defined" (error 1068). Disabling GIPK for the
+#       session lets the schema migration run cleanly. Alternatively, set the
+#       sql_generate_invisible_primary_key server parameter to OFF in the
+#       Azure portal and drop this URL parameter.
+#   Commas: Airsonic parses this file with commons-configuration2, which
+#       splits values on commas. Keep the JDBC URL free of commas (e.g. do
+#       not chain multiple sessionVariables with "a=OFF,b=ON").
+DatabaseConfigEmbedUrl=jdbc:mysql://<SERVER_NAME>.mysql.database.azure.com:3306/<DATABASE>?sslMode=REQUIRED&serverTimezone=UTC&useUnicode=true&characterEncoding=utf8&sessionVariables=sql_generate_invisible_primary_key=OFF
+DatabaseConfigEmbedUsername=<USERNAME>
+DatabaseConfigEmbedPassword=<PASSWORD>
+
+# "user" is quoted in the schema because it collides with the MySQL user table
+# naming conventions; the backtick is the MySQL identifier quote character.
+DatabaseUsertableQuote=`
+
+# Maximum length used for varchar columns on MySQL. With the default utf8mb4
+# charset each character can take 4 bytes and InnoDB limits index keys to
+# 3072 bytes. Airsonic has composite primary keys spanning two varchar
+# columns (e.g. user_rating(username, path)), so the limit must satisfy
+# 2 * length * 4 <= 3072, i.e. at most 384. The historical default of 512
+# only worked with the legacy 3-byte utf8 charset.
+DatabaseMysqlMaxlength=384

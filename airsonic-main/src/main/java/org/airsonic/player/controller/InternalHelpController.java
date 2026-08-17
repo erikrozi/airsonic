@@ -335,7 +335,7 @@ public class InternalHelpController {
                 String tableType = resultSet.getString("TABLE_TYPE");
                 LOG.debug("Got database table {}, schema {}, type {}", tableName, tableSchema, tableType);
                 if (!"table".equalsIgnoreCase(tableType)) continue;   // Table type
-                // MariaDB has "null" schemas, while other databases use "public".
+                // MySQL has "null" schemas, while other databases use "public".
                 if (tableSchema != null && !"public".equalsIgnoreCase(tableSchema)) continue;  // Table schema
                 try {
                     Long tableCount = daoHelper.getJdbcTemplate().queryForObject(String.format("SELECT count(*) FROM %s", tableName), Long.class);

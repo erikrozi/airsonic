@@ -67,6 +67,14 @@ public class DatabaseConfiguration {
         basicDataSource.setUrl(url);
         basicDataSource.setUsername(username);
         basicDataSource.setPassword(password);
+        // Validate pooled connections so that connections dropped by managed
+        // database gateways (e.g. Azure Database for MySQL) are evicted
+        // instead of being handed to the application.
+        basicDataSource.setTestOnBorrow(true);
+        basicDataSource.setTestWhileIdle(true);
+        basicDataSource.setTimeBetweenEvictionRunsMillis(60000);
+        basicDataSource.setMinEvictableIdleTimeMillis(300000);
+        basicDataSource.setValidationQueryTimeout(5);
         return basicDataSource;
     }
 
