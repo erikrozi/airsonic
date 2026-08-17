@@ -26,7 +26,7 @@ This directory contains the configuration needed to run Airsonic against
 |---|---|---|
 | `require_secure_transport=ON` | Plain TCP connections are rejected | `sslMode=REQUIRED` in the JDBC URL |
 | `sql_generate_invisible_primary_key=ON` (GIPK) | Liquibase `addPrimaryKey` fails with error 1068 ("Multiple primary key defined") because MySQL already added an invisible key | `sessionVariables=sql_generate_invisible_primary_key=OFF` in the JDBC URL, or turn the server parameter off in the Azure portal |
-| Gateway idle-connection teardown | Pooled connections can go stale and throw on first use | The embedded connection pool validates connections on borrow and evicts idle ones (see `DatabaseConfiguration`) |
+| Gateway idle-connection teardown | Pooled connections can go stale and throw on first use | The embedded connection pool validates connections on borrow and evicts idle ones (see `DatabaseConfiguration`); JNDI deployments must configure equivalent validation on the container-managed pool |
 | `user` table name | Airsonic's schema has a `user` table which must be quoted in MySQL DDL | `DatabaseUsertableQuote=\`` |
 
 ## Resetting the database
